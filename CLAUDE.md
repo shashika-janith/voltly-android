@@ -46,11 +46,18 @@ widget/<style>/
 
 The widget composable must never read from `BatteryManager`, `Context`, or any system service directly. All data flows through `PreferencesGlanceStateDefinition`.
 
-### State update flow (always follow this order)
-1. In the receiver, call `BatteryDataReader.read(context)` to get battery data.
-2. Call `updateAppWidgetState(context, glanceId) { prefs -> ... }` to persist.
-3. Call `<Style>Widget().updateAll(context)` — use `updateAll()`, not `update()`, to refresh every placed instance of that widget style.
-   `updateAppWidgetState` does **not** auto-trigger a render — the `.updateAll()` call is mandatory.
+### When to use DataStore state vs. direct reads
+- **Read directly in `provideGlance`** when the data is a live system value always available synchronously (battery level, battery status, system settings). Pass values as parameters to the composable. No `stateDefinition` override needed.
+- **Use `PreferencesGlanceStateDefinition`** only for state that cannot be read live — user preferences, widget display settings, data from a network call. Never mix: setting `stateDefinition` and then calling `currentState<Preferences>()` before any state has been written causes "Can't load widget" on first launch.
+
+### State update flow (when DataStore IS needed)
+1. Iterate over `GlanceAppWidgetManager(context).getGlanceIds(MyWidget::class.java)` and for each `id`:
+   a. `updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { prefs -> prefs.toMutablePreferences().apply { this[KEY] = value } }` — the lambda receives immutable `Preferences`; call `toMutablePreferences()` before mutating and return the result.
+   b. `MyWidget().update(context, id)` — triggers recomposition for that instance. `updateAppWidgetState` does **not** auto-trigger a render.
+2. Note: `GlanceAppWidget` does not have an `updateAll` method in Glance 1.1.x — always iterate IDs manually.
+
+### Permissions
+Reading battery level and charging state via `ACTION_BATTERY_CHANGED` sticky broadcast requires **no permission**. Android intentionally makes this available to all apps. `BATTERY_STATS` is a privileged system permission needed only for per-app battery usage — do not add it.
 
 ### Per-widget file convention
 Each widget style requires exactly these files:
@@ -92,7 +99,7 @@ res/xml/
 
 ## What NOT to Do
 - Don't read system services (BatteryManager, PowerManager) inside Glance composables.
-- Don't skip the `.updateAll()` call after `updateAppWidgetState`.
+- Don't skip the `.update(context, id)` call after `updateAppWidgetState` — rendering is not automatic.
 - Don't use regular Compose components (`androidx.compose.*`) inside Glance `Content()`.
 - Don't reformat files unrelated to the current task.
 - Don't create new files without a clear reason tied to the current task.
