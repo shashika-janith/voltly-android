@@ -2,6 +2,7 @@ package site.infinitumlabz.voltly.widget.minimal
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -58,9 +59,12 @@ class MinimalWidget : GlanceAppWidget() {
     ) {
 
         val barWidth = 39.dp
-        val size = LocalSize.current
-        val barTotalHeight = size.height - 32.dp
-        val rightColumnWidth = size.width - 32.dp - barWidth - 8.dp
+        // SizeMode.Exact returns 0×0 for Samsung One UI's temporary picker AppWidget ID.
+        // Fall back to a representative size so the layout renders rather than crashing.
+        val effectiveSize = LocalSize.current.takeIf { it.height > 32.dp }
+            ?: DpSize(220.dp, 100.dp)
+        val barTotalHeight = effectiveSize.height - 32.dp
+        val rightColumnWidth = effectiveSize.width - 32.dp - barWidth - 8.dp
 
         Row(
             modifier = GlanceModifier
