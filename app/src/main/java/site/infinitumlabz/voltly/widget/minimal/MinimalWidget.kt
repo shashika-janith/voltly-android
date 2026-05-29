@@ -2,24 +2,141 @@ package site.infinitumlabz.voltly.widget.minimal
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.GlanceTheme
+import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.fillMaxHeight
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.width
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import site.infinitumlabz.voltly.R
+import site.infinitumlabz.voltly.widget.shared.WidgetColors
 import site.infinitumlabz.voltly.widget.shared.readBatteryInfo
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 class MinimalWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val info = readBatteryInfo(context)
-        provideContent { Content(info.level, info.isCharging) }
+        val updatedTime = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
+        provideContent {
+            GlanceTheme(colors = WidgetColors) {
+                Content(info.level, info.isCharging, info.timeRemainingMillis, updatedTime)
+            }
+        }
     }
 
     @Composable
-    private fun Content(level: Int, isCharging: Boolean) {
-        Column {
-            Text("$level%")
-            Text(if (isCharging) "Charging" else "Discharging")
+    internal fun Content(
+        level: Int,
+        isCharging: Boolean,
+        timeRemainingMillis: Long?,
+        updatedTime: String
+    ) {
+
+        val barWidth = 36.dp
+        val size = LocalSize.current
+        val barTotalHeight = size.height - 32.dp
+        val rightColumnWidth = size.width - 32.dp - barWidth - 8.dp
+
+        Row(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .background(GlanceTheme.colors.surface)
+                .padding(16.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Box(
+                modifier = GlanceModifier.width(barWidth).fillMaxHeight(),
+                contentAlignment = Alignment.BottomStart
+            ) {
+                Box(
+                    modifier = GlanceModifier
+                        .fillMaxSize()
+                        .background(R.color.battery_shell)
+                        .cornerRadius(6.dp)
+                ) {}
+                Box(
+                    modifier = GlanceModifier
+                        .width(barWidth)
+                        .height(barTotalHeight * level / 100)
+                        .background(R.color.battery_green)
+                        .cornerRadius(6.dp)
+                ) {}
+            }
+
+            Column(
+                modifier = GlanceModifier
+                    .width(rightColumnWidth)
+                    .fillMaxHeight()
+                    .padding(start = 8.dp)
+            ) {
+                Text(
+                    "LAST UPDATED\n$updatedTime",
+                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp)
+                )
+                Text(
+                    "$level%",
+                    style = TextStyle(
+                        color = GlanceTheme.colors.onSurface,
+                        fontSize = 33.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+                timeRemainingMillis?.let { millis ->
+                    val hours = millis / 3_600_000
+                    val minutes = (millis % 3_600_000) / 60_000
+                    if (hours > 0) {
+                        Text(
+                            "$hours Hours",
+                            style = TextStyle(
+                                color = GlanceTheme.colors.onSurface,
+                                fontSize = 20.sp
+                            )
+                        )
+                        Text(
+                            "${hours}hr ${minutes}m",
+                            style = TextStyle(
+                                color = GlanceTheme.colors.onSurface,
+                                fontSize = 12.sp
+                            )
+                        )
+                    } else {
+                        Text(
+                            "${minutes}m",
+                            style = TextStyle(
+                                color = GlanceTheme.colors.onSurface,
+                                fontSize = 20.sp
+                            )
+                        )
+                    }
+                    Text(
+                        "Remaining",
+                        style = TextStyle(
+                            color = GlanceTheme.colors.onSurfaceVariant,
+                            fontSize = 10.sp
+                        )
+                    )
+                }
+            }
         }
     }
 }
