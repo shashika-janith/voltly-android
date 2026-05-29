@@ -12,6 +12,11 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
+import androidx.glance.ColorFilter
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -52,7 +57,7 @@ class MinimalWidget : GlanceAppWidget() {
         updatedTime: String
     ) {
 
-        val barWidth = 36.dp
+        val barWidth = 39.dp
         val size = LocalSize.current
         val barTotalHeight = size.height - 32.dp
         val rightColumnWidth = size.width - 32.dp - barWidth - 8.dp
@@ -61,26 +66,40 @@ class MinimalWidget : GlanceAppWidget() {
             modifier = GlanceModifier
                 .fillMaxSize()
                 .background(GlanceTheme.colors.surface)
-                .padding(16.dp),
+                .padding(16.dp)
+                .clickable(actionRunCallback<RefreshAction>()),
             verticalAlignment = Alignment.Top
         ) {
             Box(
                 modifier = GlanceModifier.width(barWidth).fillMaxHeight(),
-                contentAlignment = Alignment.BottomStart
+                contentAlignment = Alignment.Center
             ) {
                 Box(
-                    modifier = GlanceModifier
-                        .fillMaxSize()
-                        .background(R.color.battery_shell)
-                        .cornerRadius(6.dp)
-                ) {}
-                Box(
-                    modifier = GlanceModifier
-                        .width(barWidth)
-                        .height(barTotalHeight * level / 100)
-                        .background(R.color.battery_green)
-                        .cornerRadius(6.dp)
-                ) {}
+                    modifier = GlanceModifier.fillMaxSize(),
+                    contentAlignment = Alignment.BottomStart
+                ) {
+                    Box(
+                        modifier = GlanceModifier
+                            .fillMaxSize()
+                            .background(R.color.battery_shell)
+                            .cornerRadius(12.dp)
+                    ) {}
+                    Box(
+                        modifier = GlanceModifier
+                            .width(barWidth)
+                            .height(barTotalHeight * level / 100)
+                            .background(R.color.battery_green)
+                            .cornerRadius(12.dp)
+                    ) {}
+                }
+                if (isCharging) {
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_bolt),
+                        contentDescription = null,
+                        modifier = GlanceModifier.width(24.dp).height(24.dp),
+                        colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface)
+                    )
+                }
             }
 
             Column(
@@ -97,7 +116,7 @@ class MinimalWidget : GlanceAppWidget() {
                     "$level%",
                     style = TextStyle(
                         color = GlanceTheme.colors.onSurface,
-                        fontSize = 33.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Medium
                     )
                 )
