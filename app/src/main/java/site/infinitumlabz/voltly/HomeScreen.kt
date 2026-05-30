@@ -211,9 +211,14 @@ fun HomeScreen() {
                 }
 
                 info.timeRemainingMillis?.let { millis ->
-                    val hours = millis / 3_600_000
+                    val days    = millis / 86_400_000
+                    val hours   = (millis % 86_400_000) / 3_600_000
                     val minutes = (millis % 3_600_000) / 60_000
-                    val display = if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
+                    val display = when {
+                        days > 0  -> "${days}d ${hours}h ${minutes}m"
+                        hours > 0 -> "${hours}h ${minutes}m"
+                        else      -> "${minutes}m"
+                    }
 
                     Spacer(Modifier.height(10.dp))
                     Text(

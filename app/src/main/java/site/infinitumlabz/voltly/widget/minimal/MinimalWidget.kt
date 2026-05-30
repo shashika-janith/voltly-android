@@ -66,6 +66,9 @@ class MinimalWidget : GlanceAppWidget() {
             ?: DpSize(220.dp, 100.dp)
         val barTotalHeight = effectiveSize.height - 32.dp
         val rightColumnWidth = effectiveSize.width - 32.dp - barWidth - 8.dp
+        // Scale all right-column font sizes proportionally to available height so text
+        // never overflows regardless of the cell size the launcher allocates.
+        val textScale = (barTotalHeight.value / 110f).coerceIn(0.45f, 1.1f)
 
         Row(
             modifier = GlanceModifier
@@ -125,50 +128,50 @@ class MinimalWidget : GlanceAppWidget() {
                     .padding(start = 8.dp)
             ) {
                 Text(
-                    "LAST UPDATED\n$updatedTime",
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp)
+                    "UPDATED $updatedTime",
+                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (10f * textScale).sp)
                 )
                 Text(
                     "$level%",
                     style = TextStyle(
                         color = GlanceTheme.colors.onSurface,
-                        fontSize = 20.sp,
+                        fontSize = (20f * textScale).sp,
                         fontWeight = FontWeight.Medium
                     )
                 )
                 timeRemainingMillis?.let { millis ->
-                    val hours = millis / 3_600_000
+                    val days    = millis / 86_400_000
+                    val hours   = (millis % 86_400_000) / 3_600_000
                     val minutes = (millis % 3_600_000) / 60_000
-                    if (hours > 0) {
-                        Text(
-                            "$hours Hours",
-                            style = TextStyle(
-                                color = GlanceTheme.colors.onSurface,
-                                fontSize = 20.sp
+                    when {
+                        days > 0  -> {
+                            Text(
+                                "$days ${if (days == 1L) "day" else "days"}",
+                                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (20f * textScale).sp)
                             )
-                        )
-                        Text(
-                            "${hours}hr ${minutes}m",
-                            style = TextStyle(
-                                color = GlanceTheme.colors.onSurface,
-                                fontSize = 12.sp
+                            Text(
+                                "$hours ${if (hours == 1L) "hour" else "hours"}",
+                                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (15f * textScale).sp)
                             )
-                        )
-                    } else {
-                        Text(
-                            "${minutes}m",
-                            style = TextStyle(
-                                color = GlanceTheme.colors.onSurface,
-                                fontSize = 20.sp
+                        }
+                        hours > 0 -> {
+                            Text(
+                                "$hours ${if (hours == 1L) "hour" else "hours"}",
+                                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (20f * textScale).sp)
                             )
+                            Text(
+                                "$minutes ${if (minutes == 1L) "minute" else "minutes"}",
+                                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (15f * textScale).sp)
+                            )
+                        }
+                        else      -> Text(
+                            "$minutes ${if (minutes == 1L) "minute" else "minutes"}",
+                            style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (20f * textScale).sp)
                         )
                     }
                     Text(
                         if (isCharging) "Until full" else "Remaining",
-                        style = TextStyle(
-                            color = GlanceTheme.colors.onSurfaceVariant,
-                            fontSize = 10.sp
-                        )
+                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (12f * textScale).sp)
                     )
                 }
             }
