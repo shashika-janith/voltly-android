@@ -9,20 +9,20 @@
     <LinearLayout
         android:layout_width="39dp"
         android:layout_height="match_parent"
-        android:background="@color/battery_shell"
+        android:background="@color/manhattan_gray"
         android:orientation="vertical">
 
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@color/battery_shell" />
+            android:background="@color/manhattan_gray" />
 
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="3"
-            android:background="@color/battery_green" />
+            android:background="@color/vibrant_green" />
 
     </LinearLayout>
 

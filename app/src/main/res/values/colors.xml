@@ -9,6 +9,6 @@
     <color name="white">#FFFFFFFF</color>
     <color name="widget_bg">#232325</color>
     <color name="widget_label">#868588</color>
-    <color name="battery_shell">#373738</color>
-    <color name="battery_green">#4CAF50</color>
+    <color name="manhattan_gray">#525152</color>
+    <color name="vibrant_green">#04C653</color>
 </resources>

@@ -6,8 +6,10 @@ import androidx.glance.material3.ColorProviders
 
 val WidgetColors = ColorProviders(
     scheme = darkColorScheme(
-        surface = Color(0xFF232325),
-        onSurface = Color.White,
+        primary          = Color(0xFF04C653),
+        primaryContainer = Color(0x9904C653),
+        surface          = Color(0xFF232325),
+        onSurface        = Color.White,
         onSurfaceVariant = Color(0xFF868588)
     )
 )

@@ -15,9 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             VoltlyTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) {
-
-                }
+                HomeScreen()
             }
         }
     }

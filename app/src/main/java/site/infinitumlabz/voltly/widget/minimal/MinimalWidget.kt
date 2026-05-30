@@ -25,6 +25,7 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
@@ -75,34 +76,45 @@ class MinimalWidget : GlanceAppWidget() {
             verticalAlignment = Alignment.Top
         ) {
             Box(
-                modifier = GlanceModifier.width(barWidth).fillMaxHeight(),
+                modifier         = GlanceModifier.width(barWidth).fillMaxHeight(),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
-                    modifier = GlanceModifier.fillMaxSize(),
+                    modifier         = GlanceModifier
+                        .fillMaxSize()
+                        .background(R.color.manhattan_gray)
+                        .cornerRadius(12.dp),
                     contentAlignment = Alignment.BottomStart
                 ) {
                     Box(
-                        modifier = GlanceModifier
-                            .fillMaxSize()
-                            .background(R.color.battery_shell)
-                            .cornerRadius(12.dp)
-                    ) {}
-                    Box(
-                        modifier = GlanceModifier
-                            .width(barWidth)
-                            .height(barTotalHeight * level / 100)
-                            .background(R.color.battery_green)
-                            .cornerRadius(12.dp)
-                    ) {}
+                        modifier         = GlanceModifier
+                            .fillMaxWidth()
+                            .height(barTotalHeight * level / 100),
+                        contentAlignment = Alignment.TopStart
+                    ) {
+                        Box(modifier = GlanceModifier.fillMaxSize().background(GlanceTheme.colors.primaryContainer)) {}
+                        Box(modifier = GlanceModifier.fillMaxWidth().height(3.dp).background(GlanceTheme.colors.primary)) {}
+                    }
                 }
                 if (isCharging) {
-                    Image(
-                        provider = ImageProvider(R.drawable.ic_bolt),
-                        contentDescription = null,
-                        modifier = GlanceModifier.width(24.dp).height(24.dp),
-                        colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface)
-                    )
+                    Box(
+                        modifier         = GlanceModifier.width(22.dp).height(22.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = GlanceModifier
+                                .width(20.dp)
+                                .height(20.dp)
+                                .background(GlanceTheme.colors.surface)
+                                .cornerRadius(10.dp)
+                        ) {}
+                        Image(
+                            provider           = ImageProvider(R.drawable.ic_bolt),
+                            contentDescription = null,
+                            modifier           = GlanceModifier.width(22.dp).height(22.dp),
+                            colorFilter        = ColorFilter.tint(GlanceTheme.colors.primary)
+                        )
+                    }
                 }
             }
 
@@ -152,7 +164,7 @@ class MinimalWidget : GlanceAppWidget() {
                         )
                     }
                     Text(
-                        "Remaining",
+                        if (isCharging) "Until full" else "Remaining",
                         style = TextStyle(
                             color = GlanceTheme.colors.onSurfaceVariant,
                             fontSize = 10.sp
