@@ -15,7 +15,8 @@ class MinimalWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED -> {
+            Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED,
+            Intent.ACTION_BATTERY_LOW, Intent.ACTION_BATTERY_OKAY -> {
                 MainScope().launch {
                     GlanceAppWidgetManager(context)
                         .getGlanceIds(MinimalWidget::class.java)
