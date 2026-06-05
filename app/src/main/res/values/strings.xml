@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Voltly</string>
+    <string name="widget_minimal_description">Live battery level and time remaining</string>
 </resources>
